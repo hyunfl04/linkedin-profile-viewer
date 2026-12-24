@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LinkedIn Profile Viewer
 
-## Getting Started
+![CI](https://github.com/hyunfl04/linkedin-profile-viewer/actions/workflows/ci.yml/badge.svg)
 
-First, run the development server:
+A minimal, responsive web app that takes a public LinkedIn profile URL and renders a clean summary (profile header, experience, education, and skills). Built as a take-home software engineering internship project.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+- **Live Demo:** https://linkedin-profile-viewer-u69s.vercel.app
+- **Demo Video:** _(add YouTube unlisted / Loom link here before submitting)_
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Tech Stack
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Framework:** Next.js (App Router), TypeScript
+- **Styling:** Tailwind CSS
+- **Testing:** Vitest (unit & integration tests without requiring live API keys)
+- **CI/CD:** GitHub Actions (`lint`, `typecheck`, `test`) + Vercel automatic deployments
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Data Sourcing Decision
 
-## Learn More
+LinkedIn does not provide a public, zero-cost API for fetching arbitrary user profiles. Several options were evaluated:
 
-To learn more about Next.js, take a look at the following resources:
+| Option | Status | Notes |
+| :--- | :--- | :--- |
+| RapidAPI LinkedIn API (option 1) | Rejected | Required a paid plan ($10/month) |
+| RapidAPI LinkedIn API (option 2, v2) | Rejected | Returned HTTP `200 OK` with deprecated/empty responses |
+| **Apify (`harvestapi/linkedin-profile-scraper`)** | **Selected** | No cookies required, free tier ($5 monthly credit, ~$0.004/profile), structured JSON output |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Key Trade-offs & Risks
+- **Latency:** Synchronous Apify runs typically take 5–10 seconds per uncached lookup.
+- **Availability:** Upstream scraping actors depend on LinkedIn page structure and third-party availability.
+- **Rate Limits / Quotas:** Free-tier credits cap the number of live lookups per month; errors are surfaced explicitly in the UI (`RATE_LIMITED`, `UPSTREAM_ERROR`, `NOT_FOUND`).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Architecture Overview
 
-## Deploy on Vercel
+- `src/types/profile.ts` — Domain types (`LinkedInProfile`, `ApiErrorResponse`).
+- `src/lib/linkedin-url.ts` — URL validation and normalization (supports percent-encoded Unicode/Vietnamese slugs).
+- `src/lib/apify-mapper.ts` — Maps raw Apify JSON payloads into a clean, normalized domain shape.
+- `src/lib/profile-provider.ts` — `ProfileProvider` adapter interface + Apify implementation (`run-sync-get-dataset-items`).
+- `src/app/api/profile/route.ts` — `GET /api/profile?url=...` route handler with dependency-injected `handleGetProfile` for easy testing.
+- `src/app/page.tsx` — Minimal responsive UI handling idle, loading, error, and success states.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Local Setup
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Clone the repository and install dependencies:
+   ```bash
+   git clone [https://github.com/hyunfl04/linkedin-profile-viewer.git](https://github.com/hyunfl04/linkedin-profile-viewer.git)
+   cd linkedin-profile-viewer
+   npm install
