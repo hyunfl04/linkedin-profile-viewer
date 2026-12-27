@@ -5,7 +5,7 @@
 A minimal, responsive web app that takes a public LinkedIn profile URL and renders a clean summary (profile header, experience, education, and skills). Built as a take-home software engineering internship project.
 
 - **Live Demo:** https://linkedin-profile-viewer-u69s.vercel.app
-- **Demo Video:** _(add YouTube unlisted / Loom link here before submitting)_
+- **Demo Video:** [Watch the ~7.5-min walkthrough](https://drive.google.com/file/d/1x0pQifEg4gm6d-_YAEiX4jwztOmJjh7H/view?usp=sharing)
 
 ## Tech Stack
 
